@@ -17,27 +17,31 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 repo
 
-      - name: Init & Sync TWRP 10.0
+      - name: Init & Sync TWRP 12.1
         run: |
           mkdir -p ~/twrp && cd ~/twrp
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
           GH="https://github.com"
-          repo init --depth=1 -u "${GH}/minimal-manifest-twrp/platform_manifest_twrp_omni.git" -b twrp-10.0
+          repo init --depth=1 -u "${GH}/minimal-manifest-twrp/platform_manifest_twrp_aosp.git" -b twrp-12.1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
-      - name: Clone Device Tree (malta)
+      - name: Clone & Adapt Device Tree (malta)
         run: |
           cd ~/twrp
           GH="https://github.com"
           git clone "${GH}/maizon/twrp_malta.git" device/motorola/malta
+          cd device/motorola/malta
+          cp omni_malta.mk twrp_malta.mk
+          sed -i 's|vendor/omni/config/common.mk|vendor/twrp/config/common.mk|g' twrp_malta.mk
+          sed -i 's|omni_malta|twrp_malta|g' twrp_malta.mk AndroidProducts.mk
 
       - name: Build TWRP bootimage
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          lunch omni_malta-eng
+          lunch twrp_malta-eng
           mka bootimage -j$(nproc --all)
 
       - name: Upload TWRP boot.img
