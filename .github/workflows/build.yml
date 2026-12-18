@@ -35,6 +35,7 @@ jobs:
           cp omni_malta.mk twrp_malta.mk
           sed -i 's|vendor/omni/config/common.mk|vendor/twrp/config/common.mk|g' twrp_malta.mk
           sed -i 's|omni_malta|twrp_malta|g' twrp_malta.mk AndroidProducts.mk
+          sed -i 's|PRODUCT_STATIC_BOOT_CONTROL_HAL|# PRODUCT_STATIC_BOOT_CONTROL_HAL|g' device.mk
 
       - name: Build TWRP bootimage
         run: |
