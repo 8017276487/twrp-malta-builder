@@ -1,4 +1,3 @@
-
 name: Build TWRP for moto e7 (malta)
 
 on:
@@ -36,23 +35,26 @@ jobs:
           sed -i 's|vendor/omni/|vendor/twrp/|g' omni_malta.mk device.mk
           sed -i 's|inherit-product,|inherit-product-if-exists,|g' omni_malta.mk device.mk
           sed -i 's|PRODUCT_STATIC_BOOT_CONTROL_HAL|# PRODUCT_STATIC_BOOT_CONTROL_HAL|g' device.mk
-          grep -E "BOARD_USES_RECOVERY_AS_BOOT|TARGET_DEVICE|PRODUCT_DEVICE" BoardConfig.mk device.mk omni_malta.mk
+          echo "" >> BoardConfig.mk
+          echo "BOARD_USES_RECOVERY_AS_BOOT := true" >> BoardConfig.mk
+          echo "TARGET_NO_RECOVERY := false" >> BoardConfig.mk
 
-      - name: Build TWRP Image
+      - name: Build TWRP bootimage
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
           lunch omni_malta-eng
-          mka recoveryimage -j$(nproc --all) || mka bootimage -j$(nproc --all)
-          find ~/twrp/out/target/product/ -maxdepth 2 -name "*.img" -ls
+          mka bootimage -j$(nproc --all)
+          ls -lh ~/twrp/out/target/product/malta/boot.img
 
-      - name: Upload TWRP Image
+      - name: Upload TWRP boot.img
         uses: actions/upload-artifact@v4
         with:
-          name: TWRP-malta-image
-          path: ~/twrp/out/target/product/*/*.img
+          name: TWRP-malta-boot
+          path: ~/twrp/out/target/product/malta/boot.img
 
       - name: Debug via SSH if failed
         if: failure()
         uses: mxschmitt/action-tmate@v3
+
