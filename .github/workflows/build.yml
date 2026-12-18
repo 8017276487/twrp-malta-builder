@@ -15,27 +15,22 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3
-
-      - name: Install Repo Tool
-        run: |
-          mkdir -p ~/.bin
-          curl https://googleapis.com > ~/.bin/repo
-          chmod a+rx ~/.bin/repo
-          echo "$HOME/.bin" >> $GITHUB_PATH
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 repo
 
       - name: Init & Sync TWRP 10.0
         run: |
           mkdir -p ~/twrp && cd ~/twrp
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
-          repo init --depth=1 -u https://github.com -b twrp-10.0
+          GH="https://github.com"
+          repo init --depth=1 -u "${GH}/minimal-manifest-twrp/platform_manifest_twrp_omni.git" -b twrp-10.0
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone Device Tree (malta)
         run: |
           cd ~/twrp
-          git clone https://github.com device/motorola/malta
+          GH="https://github.com"
+          git clone "${GH}/maizon/twrp_malta.git" device/motorola/malta
 
       - name: Build TWRP bootimage
         run: |
