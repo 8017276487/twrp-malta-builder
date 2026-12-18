@@ -1,3 +1,4 @@
+
 name: Build TWRP for moto e7 (malta)
 
 on:
@@ -32,24 +33,26 @@ jobs:
           GH="https://github.com"
           git clone "${GH}/maizon/twrp_malta.git" device/motorola/malta
           cd device/motorola/malta
-          cp omni_malta.mk twrp_malta.mk
-          sed -i 's|vendor/omni/|vendor/twrp/|g' twrp_malta.mk device.mk
-          sed -i 's|inherit-product,|inherit-product-if-exists,|g' twrp_malta.mk device.mk
-          sed -i 's|omni_malta|twrp_malta|g' twrp_malta.mk AndroidProducts.mk
+          sed -i 's|vendor/omni/|vendor/twrp/|g' omni_malta.mk device.mk
+          sed -i 's|inherit-product,|inherit-product-if-exists,|g' omni_malta.mk device.mk
           sed -i 's|PRODUCT_STATIC_BOOT_CONTROL_HAL|# PRODUCT_STATIC_BOOT_CONTROL_HAL|g' device.mk
+          grep -E "BOARD_USES_RECOVERY_AS_BOOT|TARGET_DEVICE|PRODUCT_DEVICE" BoardConfig.mk device.mk omni_malta.mk
 
       - name: Build TWRP Image
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          lunch twrp_malta-eng
-          mka recoveryimage -j$(nproc --all)
-          ls -lh ~/twrp/out/target/product/malta/*.img
+          lunch omni_malta-eng
+          mka recoveryimage -j$(nproc --all) || mka bootimage -j$(nproc --all)
+          find ~/twrp/out/target/product/ -maxdepth 2 -name "*.img" -ls
 
       - name: Upload TWRP Image
         uses: actions/upload-artifact@v4
         with:
           name: TWRP-malta-image
-          path: ~/twrp/out/target/product/malta/*.img
+          path: ~/twrp/out/target/product/*/*.img
 
+      - name: Debug via SSH if failed
+        if: failure()
+        uses: mxschmitt/action-tmate@v3
