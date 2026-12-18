@@ -33,7 +33,8 @@ jobs:
           git clone "${GH}/maizon/twrp_malta.git" device/motorola/malta
           cd device/motorola/malta
           cp omni_malta.mk twrp_malta.mk
-          sed -i 's|vendor/omni/config/common.mk|vendor/twrp/config/common.mk|g' twrp_malta.mk
+          sed -i 's|vendor/omni/|vendor/twrp/|g' twrp_malta.mk device.mk
+          sed -i 's|inherit-product,|inherit-product-if-exists,|g' twrp_malta.mk device.mk
           sed -i 's|omni_malta|twrp_malta|g' twrp_malta.mk AndroidProducts.mk
           sed -i 's|PRODUCT_STATIC_BOOT_CONTROL_HAL|# PRODUCT_STATIC_BOOT_CONTROL_HAL|g' device.mk
 
