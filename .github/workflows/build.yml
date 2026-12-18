@@ -38,16 +38,18 @@ jobs:
           sed -i 's|omni_malta|twrp_malta|g' twrp_malta.mk AndroidProducts.mk
           sed -i 's|PRODUCT_STATIC_BOOT_CONTROL_HAL|# PRODUCT_STATIC_BOOT_CONTROL_HAL|g' device.mk
 
-      - name: Build TWRP bootimage
+      - name: Build TWRP Image
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
           lunch twrp_malta-eng
-          mka bootimage -j$(nproc --all)
+          mka recoveryimage -j$(nproc --all)
+          ls -lh ~/twrp/out/target/product/malta/*.img
 
-      - name: Upload TWRP boot.img
+      - name: Upload TWRP Image
         uses: actions/upload-artifact@v4
         with:
-          name: TWRP-malta-boot
-          path: ~/twrp/out/target/product/malta/boot.img
+          name: TWRP-malta-image
+          path: ~/twrp/out/target/product/malta/*.img
+
